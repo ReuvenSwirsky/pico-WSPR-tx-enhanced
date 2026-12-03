@@ -98,7 +98,7 @@ void settingsReadFromFlash(bool forceReset)
         memset(settingsData.locator, 0x00, 16);// completely erase
         settingsData.slotSkip           =   4;// Every 5th slot
         settingsData.rfPin            = RFOUT_PIN;
-        settingsData.frequencyHop       = false;
+        settingsData.frequencyHop       = true;
         settingsData.gpsMode            = GPS_MODE_ON;
         settingsData.initialOffsetInWSPRFreqRange = 0;
         settingsData.outputPowerDbm = 13;
