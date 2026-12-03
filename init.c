@@ -109,6 +109,12 @@ void InitPicoHW(void)
     gpio_init(PICO_DEFAULT_LED_PIN);
     gpio_set_dir(PICO_DEFAULT_LED_PIN, GPIO_OUT);
 
+    /* WSPRAmp: PA_EN (GP15) is driven low from the start. Never leave it floating
+       (RP2350 erratum E9 - a floating input can read as high). */
+    gpio_init(PA_EN_PIN);
+    gpio_set_dir(PA_EN_PIN, GPIO_OUT);
+    gpio_put(PA_EN_PIN, 0);
+
 #if PICO_RP2350 && defined(WSPR_SYSCLK_MHZ)
     /* N2GF: RP2350 overclock. Raise the core voltage first, slow the flash, then
        switch clk_sys. clk_peri stays on the 48 MHz USB PLL (set_sys_clock_khz()

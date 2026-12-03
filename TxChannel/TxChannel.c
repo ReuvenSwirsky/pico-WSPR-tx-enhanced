@@ -48,6 +48,7 @@
 //  THE SOFTWARE.
 ///////////////////////////////////////////////////////////////////////////////
 #include "TxChannel.h"
+#include "../defines.h"   /* PA_EN_PIN, PA_EN_SETTLE_US */
 
 static TxChannelContext txChannelContext = {0};
 //static TxChannelContext *spTX = &txChannelContext;
@@ -149,7 +150,9 @@ void TxChannelSetOffsetFrequency(uint32_t offsetFreq)
 
 void TxChannelStart(void)
 {    
-
+    /* WSPRAmp: enable the PA first, let its bias settle, then start RF. */
+    gpio_put(PA_EN_PIN, 1);
+    sleep_us(PA_EN_SETTLE_US);
     PioDCOStart(txChannelContext._p_oscillator);// turn on the oscillator
 #ifdef BARE_METAL_TIMER
     irq_set_enabled(TIMER_IRQ_0, true);
@@ -167,6 +170,7 @@ void TxChannelStart(void)
 void TxChannelStop(void)
 {   
     PioDCOStop(txChannelContext._p_oscillator); // Turn off the oscillator
+    gpio_put(PA_EN_PIN, 0);   /* WSPRAmp: RF is off, now switch the PA off too */
 
 #ifdef BARE_METAL_TIMER    
     // Stop sending data.
