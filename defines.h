@@ -107,5 +107,7 @@
 
 #define GPS_PPS_PIN 2                                /* GPS time mark PIN. */
 #define RFOUT_PIN 6                                      /* RF output PIN. */
+#define PA_EN_PIN 15       /* WSPRAmp PA enable (GP15): high ONLY while transmitting. */
+#define PA_EN_SETTLE_US 1500   /* Let the amp bias settle before RF is applied. */
 
 #endif

@@ -5,6 +5,8 @@
 #include <piodco.h>
 #include <TxChannel.h>
 #include "persistentStorage.h"
+#include "defines.h"   /* PA_EN_PIN, PA_EN_SETTLE_US */
+#include "pico/stdlib.h"
 
 uint32_t CW_SYMBOL_LIST[] =
 {
@@ -143,12 +145,21 @@ void sendCwMessage(void)
 	cwMessageState = 0;
 	bool b;
 
+	/* WSPRAmp: PA on for the whole message (keying is done by the oscillator),
+	   with a short settle time before the first element. */
+	gpio_put(PA_EN_PIN, 1);
+	sleep_us(PA_EN_SETTLE_US);
+
 	//printf("Send message CW %s\n",messagePtr);
 	do
 	{
 		b = sendMessageProgress();
 		sleep_ms(1200 / settingsData.cwSpeed);
 	} while (b);
+
+	/* WSPRAmp: RF off first, then PA off, so the amp is never left enabled. */
+	PioDCOStop(pTX->_p_oscillator);
+	gpio_put(PA_EN_PIN, 0);
 
 	sleep_ms(1000);// wait 1 second
 }

@@ -93,6 +93,7 @@ bool timer_callback(__unused repeating_timer_t *rt)
 
 void rebootIntoFlashUpdateMode(void)
 { 
+    gpio_put(PA_EN_PIN, 0); // WSPRAmp: never leave the PA enabled across a reset
     reset_usb_boot(0, 0); // go to flash mode
 }
 
