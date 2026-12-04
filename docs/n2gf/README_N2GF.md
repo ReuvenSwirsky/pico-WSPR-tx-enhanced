@@ -131,12 +131,13 @@ _i32_freq_shift_ppb = (_u64_pps_period_1M - (int64_t)1e6*1e6*32 + 16) / 32;
    GPS ON
    RFPIN 6
    POWER 10              (the dBm you report, use your real output)
-   SLOTSKIP 4            (transmit every 5th slot, or as you like)
+   SLOTSKIP 0            (transmit every 2-minute WSPR slot; 1 = every other slot)
    CALPPM 0              (fallback before GPS lock / without GPS, see 5.2)
    GPSCAL ON             (default; OFF = use CALPPM only)
    EXIT
    ```
 4. At boot, the serial log should show `N2GF build: sysclk 288 MHz, DCO fine (dco3) engine, max RF 36000000 Hz`.
+   - Updating settings version 14 to 15 preserves the saved station settings and changes the interval to every slot.
 
 **Low-pass filter (required).** GP6 puts out a 3.3 V square wave, so the 3rd harmonic is at 84.4 MHz and only about 10 dB down.
 - Use at least a 5- to 7-pole 10 m low-pass filter (cutoff around 30-32 MHz), such as the QRP Labs 10 m LPF kit. Put a series resistor or matching on the GPIO, or follow it with a buffer/PA.

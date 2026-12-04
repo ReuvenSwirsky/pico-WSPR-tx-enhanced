@@ -11,7 +11,7 @@
 #include "resetcause.h"
 
 const uint64_t  MAGIC_NUMBER    = 0x5069636F57535052;// 'PicoWSPR  
-const uint32_t  CURRENT_VERSION = 14;
+const uint32_t  CURRENT_VERSION = 15;
 
 SettingsData settingsData;
 
@@ -87,16 +87,26 @@ void settingsReadFromFlash(bool forceReset)
 {
     memcpy(&settingsData,flash_target_contents,sizeof(SettingsData));
     
+    if(!forceReset &&
+       settingsData.magicNumber == MAGIC_NUMBER &&
+       settingsData.settingsVersion == CURRENT_VERSION - 1)
+    {
+        settingsData.settingsVersion = CURRENT_VERSION;
+        settingsData.slotSkip = 0;
+        settingsWriteToFlash();
+        return;
+    }
+
     if(settingsData.magicNumber != MAGIC_NUMBER || settingsData.settingsVersion != CURRENT_VERSION || forceReset)
     {   
         settingsData.magicNumber        =   MAGIC_NUMBER;
         settingsData.settingsVersion    =   CURRENT_VERSION;
         //settingsData.bandsBitPattern    =   0B100;// 40m
-        settingsData.bandIndex = 2;// 40m
+        settingsData.bandIndex = 8;// 10m
         settingsData.freqCalibrationPPM =   0;// Default this no calibration offset
         memset(settingsData.callsign, 0x00, 16);// completely erase
         memset(settingsData.locator, 0x00, 16);// completely erase
-        settingsData.slotSkip           =   4;// Every 5th slot
+        settingsData.slotSkip           =   0;// Every slot
         settingsData.rfPin            = RFOUT_PIN;
         settingsData.frequencyHop       = true;
         settingsData.gpsMode            = GPS_MODE_ON;
@@ -104,9 +114,9 @@ void settingsReadFromFlash(bool forceReset)
         settingsData.outputPowerDbm = 13;
         settingsData.gpsLocation = 0;
         settingsData.longLocator = 0;
-        settingsData.mode = MODE_CW_BEACON;
+        settingsData.mode = MODE_WSPR;
         settingsData.cwSpeed = 5;
-        settingsData.txFreq = 7010000;//7.050Mhz        
+        settingsData.txFreq = 28126100;//10m WSPR dial frequency
         settingsData.gpsCal = GPSCAL_MAGIC_ON;
 
         settingsWriteToFlash();
@@ -435,7 +445,7 @@ void handleSettings(bool forceSettingsEntry)
                     if (strcmp("SLOTSKIP", key) == 0)
                     {
                         int slotSkip = atoi(value);
-                        if (slotSkip > 0 && slotSkip <= 100)
+                        if (slotSkip >= 0 && slotSkip <= 100)
                         {
                             settingsData.slotSkip = atoi(value);
 
@@ -444,7 +454,7 @@ void handleSettings(bool forceSettingsEntry)
                         }
                         else
                         {
-                            printf("\nERROR: Slot skip must be between 1 and 100 inclusive\n");
+                            printf("\nERROR: Slot skip must be between 0 and 100 inclusive\n");
                         }
                         break;
                     }

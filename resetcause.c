@@ -47,7 +47,7 @@ void ResetCauseCapture(void)
     if (chip & POWMAN_CHIP_RESET_HAD_RESCUE_BITS)     strcat(chipbits, " RESCUE");
     if (chip & POWMAN_CHIP_RESET_HAD_DP_RESET_REQ_BITS) strcat(chipbits, " DEBUG");
     if (chip & POWMAN_CHIP_RESET_HAD_HZD_SYS_RESET_REQ_BITS) strcat(chipbits, " SYSRESETREQ");
-    if (chip & (POWMAN_CHIP_RESET_HAD_WATCHDOG_RESET_RSM_BITS |
+    if (chip & (POWMAN_CHIP_RESET_HAD_WATCHDOG_RESET_PSM_BITS |
                 POWMAN_CHIP_RESET_HAD_WATCHDOG_RESET_SWCORE_BITS |
                 POWMAN_CHIP_RESET_HAD_WATCHDOG_RESET_POWMAN_BITS |
                 POWMAN_CHIP_RESET_HAD_WATCHDOG_RESET_POWMAN_ASYNC_BITS)) strcat(chipbits, " WDOG");
