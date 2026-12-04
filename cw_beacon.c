@@ -8,6 +8,9 @@
 #include "defines.h"   /* PA_EN_PIN, PA_EN_SETTLE_US */
 #include "pico/stdlib.h"
 
+/* WSPRAmp: true while a CW element is keyed (RF on and PA_EN high). */
+static bool cwKeyed = false;
+
 uint32_t CW_SYMBOL_LIST[] =
 {
 0x00000000,//Space
@@ -103,12 +106,24 @@ bool sendMessageProgress(void)
 				//printf("%d", bitPattern & 0x01);
 				if ((bitPattern & 0x01))
 				{
-				    PioDCOStart(pTX->_p_oscillator);// turn on the oscillator
+					/* Off-to-on only: RF first, settle, then PA_EN. Consecutive 1-bits stay keyed. */
+					if (!cwKeyed)
+					{
+						PioDCOStart(pTX->_p_oscillator);// turn on the oscillator
+						sleep_us(PA_EN_SETTLE_US);
+						gpio_put(PA_EN_PIN, 1);
+						cwKeyed = true;
+					}
 					bitPatternCounter = BIT_COUNTER_RESET_VALUE;
 				}
 				else
 				{
-				    PioDCOStop(pTX->_p_oscillator);// turn off the oscillator
+					if (cwKeyed)
+					{
+						PioDCOStop(pTX->_p_oscillator);// turn off the oscillator
+						gpio_put(PA_EN_PIN, 0);
+						cwKeyed = false;
+					}
 				}
 				bitPatternCounter--;
 				bitPattern = bitPattern >> 1;
@@ -145,10 +160,8 @@ void sendCwMessage(void)
 	cwMessageState = 0;
 	bool b;
 
-	/* WSPRAmp: PA on for the whole message (keying is done by the oscillator),
-	   with a short settle time before the first element. */
-	gpio_put(PA_EN_PIN, 1);
-	sleep_us(PA_EN_SETTLE_US);
+	/* WSPRAmp: each element is keyed RF-first then PA_EN (see sendMessageProgress). */
+	cwKeyed = false;
 
 	//printf("Send message CW %s\n",messagePtr);
 	do
@@ -160,6 +173,7 @@ void sendCwMessage(void)
 	/* WSPRAmp: RF off first, then PA off, so the amp is never left enabled. */
 	PioDCOStop(pTX->_p_oscillator);
 	gpio_put(PA_EN_PIN, 0);
+	cwKeyed = false;
 
 	sleep_ms(1000);// wait 1 second
 }

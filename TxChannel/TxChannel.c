@@ -150,10 +150,11 @@ void TxChannelSetOffsetFrequency(uint32_t offsetFreq)
 
 void TxChannelStart(void)
 {    
-    /* WSPRAmp: enable the PA first, let its bias settle, then start RF. */
-    gpio_put(PA_EN_PIN, 1);
-    sleep_us(PA_EN_SETTLE_US);
+    /* WSPRAmp: start RF first, let C1/gate settle, then enable the PA.
+       This avoids the ~1.4 A key-up supply burst seen when the PA was enabled first. */
     PioDCOStart(txChannelContext._p_oscillator);// turn on the oscillator
+    sleep_us(PA_EN_SETTLE_US);
+    gpio_put(PA_EN_PIN, 1);
 #ifdef BARE_METAL_TIMER
     irq_set_enabled(TIMER_IRQ_0, true);
     txChannelContext._tm_future_call = timer_hw->timerawl;// + 140000UL;// VK3KYY Not sure why a delay is needed before the first symbol is transmitted
