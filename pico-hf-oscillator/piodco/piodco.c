@@ -276,6 +276,10 @@ void PioDCOStop(PioDco *pdco)
 {
     assert_(pdco);
     pio_sm_set_enabled(pdco->_pio, pdco->_ism, false);
+    /* WSPRAmp: park the RF pin (GP6) LOW so C1 is not left charged
+       (avoids a key-down supply-current spike). The pin stays muxed to PIO,
+       so PioDCOStart() can simply re-enable the state machine. */
+    pio_sm_set_pins_with_mask(pdco->_pio, pdco->_ism, 0, 1u << pdco->_gpio);
 
     pdco->_is_enabled = NO;
 }
