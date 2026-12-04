@@ -11,6 +11,17 @@
 #endif
 #include "resetcause.h"
 
+#if PICO_RP2350
+/* Bit 28 of POWMAN CHIP_RESET (watchdog reset of the power-state machine) is called
+   ..._RSM_BITS in Pico SDK 2.2.0 and ..._PSM_BITS in some other SDK versions. Use
+   whichever name this SDK defines so the build works with both. */
+#if defined(POWMAN_CHIP_RESET_HAD_WATCHDOG_RESET_PSM_BITS)
+#define RC_POWMAN_WDOG_RESET_BIT28 POWMAN_CHIP_RESET_HAD_WATCHDOG_RESET_PSM_BITS
+#else
+#define RC_POWMAN_WDOG_RESET_BIT28 POWMAN_CHIP_RESET_HAD_WATCHDOG_RESET_RSM_BITS
+#endif
+#endif
+
 /* watchdog scratch[0..3] are free for the application (the SDK/bootrom use 4..7)
    and survive a watchdog reset; they are cleared by power-on / RUN-pin resets. */
 #define RC_INTENT_REG      0
@@ -47,7 +58,7 @@ void ResetCauseCapture(void)
     if (chip & POWMAN_CHIP_RESET_HAD_RESCUE_BITS)     strcat(chipbits, " RESCUE");
     if (chip & POWMAN_CHIP_RESET_HAD_DP_RESET_REQ_BITS) strcat(chipbits, " DEBUG");
     if (chip & POWMAN_CHIP_RESET_HAD_HZD_SYS_RESET_REQ_BITS) strcat(chipbits, " SYSRESETREQ");
-    if (chip & (POWMAN_CHIP_RESET_HAD_WATCHDOG_RESET_PSM_BITS |
+    if (chip & (RC_POWMAN_WDOG_RESET_BIT28 |
                 POWMAN_CHIP_RESET_HAD_WATCHDOG_RESET_SWCORE_BITS |
                 POWMAN_CHIP_RESET_HAD_WATCHDOG_RESET_POWMAN_BITS |
                 POWMAN_CHIP_RESET_HAD_WATCHDOG_RESET_POWMAN_ASYNC_BITS)) strcat(chipbits, " WDOG");
