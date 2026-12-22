@@ -235,7 +235,11 @@ int WSPRbeaconTxScheduler(int verbose)
                            (unsigned long)gPPSCal.n_win_reject, (unsigned long)gPPSCal.n_outlier);
                 }
 
-                if (settingsData.frequencyHop)
+                /* With LONGLOCATOR on and a 6-character locator, frames alternate Type 1 / Type 3.
+                   Keep both frames of a pair on the same offset and hop only after the Type 3 frame
+                   (longLocatorPhase is incremented below, so an odd phase means the next frame is Type 3). */
+                const bool longLocatorPair = settingsData.longLocator && (strlen((const char *)becaconData._pu8_locator) == 6);
+                if (settingsData.frequencyHop && !(longLocatorPair && (((becaconData.longLocatorPhase + 1) & 0x01) != 0)))
                 {
                     // Set the freq of the next transmission now.
                     const int FREQ_STEP_SIZE = 5;// Hz
