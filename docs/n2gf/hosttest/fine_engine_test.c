@@ -90,10 +90,10 @@ int main(void)
        PioDCOSetFreq(f, sym*2930 - 2*PPSCalShiftMilliHz(f*1000, ppb)); real clock off by ppb. */
     PLL_SYS_MHZ = 288;
     printf("== sysclk 288 MHz with reference error corrected (TxChannelApplyFreq)\n");
-    const int ppbs[] = {-99500, -30000, -1500, 0, 1500, 30000, 99500};   /* +-300 drift keeps inside the +-100 ppm clamp */
+    const int ppbs[] = {-149500, -99500, -30000, -1500, 0, 1500, 30000, 99500, 149500};   /* +-300 drift keeps inside the +-150 ppm clamp */
     for (unsigned b = 0; b < 9; b++) {
         double worst = 0; int bad = 0, schange = 0; uint32_t base = bands[b] + 100;
-        for (unsigned e = 0; e < 7; e++) {
+        for (unsigned e = 0; e < sizeof ppbs / sizeof *ppbs; e++) {
             dco_shift = 0; set_freq_fine(base, -2 * PPSCalShiftMilliHz((uint64_t)base * 1000, ppbs[e]));
             uint32_t S0 = dco_shift;
             for (int sym = 0; sym < 4; sym++) {
@@ -109,7 +109,7 @@ int main(void)
         }
         int ok = !bad && !schange && worst < 0.02;
         if (!ok) fails++;
-        printf("   %9u Hz: +-100 ppm corrected, worst |f_out-ideal| %.4f Hz, S stable:%s  %s\n", base, worst, schange ? "NO" : "yes", ok ? "PASS" : "FAIL");
+        printf("   %9u Hz: +-150 ppm corrected, worst |f_out-ideal| %.4f Hz, S stable:%s  %s\n", base, worst, schange ? "NO" : "yes", ok ? "PASS" : "FAIL");
     }
     printf("\nRESULT: %s\n", fails ? "FAIL" : "PASS");
     return fails != 0;

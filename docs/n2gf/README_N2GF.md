@@ -41,8 +41,8 @@ The steps in section 5 are how you prove it.
    - **Race fixed:** the GPS context pointer could be wiped by core1 at startup.
 6. **GPS frequency calibration is back, rewritten safely** (`pico-hf-oscillator/gpstime/ppscal.c`). Section 3b explains why the original was switched off.
    - It measures the Pico crystal against GPS PPS over 32-second windows, in signed 64-bit math.
-   - A window counts only after 33 unbroken PPS pulses, each 1 s ±150 µs. A missing or extra pulse starts a new run; it is never compared against empty slots.
-   - Windows outside ±100 ppm are rejected. The result is smoothed (IIR, 1/16), and jumps of more than 2 ppm are ignored unless they repeat 10 times. The applied value is clamped to ±100 ppm.
+   - A window counts only after 33 unbroken PPS pulses, each 1 s ±200 µs. A missing or extra pulse starts a new run; it is never compared against empty slots.
+   - Windows outside ±150 ppm are rejected. The result is smoothed (IIR, 1/16), and jumps of more than 2 ppm are ignored unless they repeat 10 times. The applied value is clamped to ±150 ppm. (The limit was ±100 ppm until two RP2350 boards measured +86 and +99 ppm.)
    - If PPS is lost (for example, your own signal desensing the GPS), the last good value is kept.
    - The correction is now applied to every frequency the transmitter sets (WSPR tones, frequency hop, carrier set-up and CW), using f·e/(1+e) with the units checked.
    - New setting **`GPSCAL ON|OFF`**, default ON. It is only used when `GPS ON`.

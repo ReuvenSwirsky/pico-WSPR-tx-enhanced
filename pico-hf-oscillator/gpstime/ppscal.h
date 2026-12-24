@@ -9,8 +9,8 @@
 #include <stdbool.h>
 
 #define PPSCAL_WIN          32          /* PPS intervals per measurement window */
-#define PPSCAL_IVL_TOL_US   150         /* one interval must be 1 s +-(100 ppm + 50 us latency) */
-#define PPSCAL_MAX_PPB      100000      /* +-100 ppm sanity window and clamp */
+#define PPSCAL_IVL_TOL_US   200         /* one interval must be 1 s +-(150 ppm + 50 us latency) */
+#define PPSCAL_MAX_PPB      150000      /* +-150 ppm sanity window and clamp (boards measured at +86 and +99 ppm) */
 #define PPSCAL_OUTLIER_PPB  2000        /* once settled, reject windows >2 ppm from the average */
 #define PPSCAL_SETTLE       8           /* windows before the outlier test is applied */
 #define PPSCAL_RELOCK       10          /* this many outliers in a row = real change, restart */

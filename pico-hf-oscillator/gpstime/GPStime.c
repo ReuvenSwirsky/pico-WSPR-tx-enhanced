@@ -147,7 +147,7 @@ void RAM (GPStimePPScallback)(uint gpio, uint32_t events)
     ppsTriggered = true;// used by the foreground loop
 
     /* N2GF: safe replacement for the FIX_BUGS_IN_THIS block below (signed 64-bit,
-       full 32-interval windows only, +-100 ppm sanity, IIR + outlier reject, clamp). */
+       full 32-interval windows only, +-150 ppm sanity, IIR + outlier reject, clamp). */
     PPSCalOnEdge(&gPPSCal, now);
     if(spGPStimeData)
     {

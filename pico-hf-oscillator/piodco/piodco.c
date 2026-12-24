@@ -254,7 +254,7 @@ int32_t PioDCOGetFreqShiftMilliHertz(const PioDco *pdco, uint64_t u64_desired_fr
 {
     int32_t ppb;
     (void)PioDCOCorrectionPpb(pdco, &ppb);
-    /* +ve ppb = Pico clock fast: subtract f*ppb*1e-9. Clamped to +-100 ppm inside. */
+    /* +ve ppb = Pico clock fast: subtract f*ppb*1e-9. Clamped to +-150 ppm inside. */
     return PPSCalShiftMilliHz(u64_desired_frq_millihz, ppb);
 }
 

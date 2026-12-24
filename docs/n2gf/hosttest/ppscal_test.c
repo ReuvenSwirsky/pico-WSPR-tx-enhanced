@@ -17,7 +17,7 @@ static uint64_t loc(double treal, double ppm){ return (uint64_t)llround(treal*1e
 
 static void t_normal(void)
 {
-    const double ppms[] = {-60,-20,-5,-0.3,0,0.3,5,20,60};
+    const double ppms[] = {-130,-60,-20,-5,-0.3,0,0.3,5,20,60,99,130};
     for(unsigned i=0;i<sizeof ppms/sizeof*ppms;i++) for(int k=0;k<3;k++){
         Sys s={0}; PPSCalReset(&s.c);
         double t0 = 0.5 + ur()*40.0;    /* includes the upstream bad case t0 ~ 32 s */
@@ -66,7 +66,7 @@ static void t_missing_spurious_loss(void)
 
 static void t_out_of_range(void)
 {
-    const double ppms[]={-180, -120, 120, 300};
+    const double ppms[]={-300, -180, 180, 300};
     for(unsigned i=0;i<4;i++){
         Sys s={0}; PPSCalReset(&s.c); int32_t p=12345;
         for(int n=0;n<200;n++) edge(&s, loc(5+n, ppms[i]));
@@ -98,12 +98,12 @@ static void t_big_uptime_and_math(void)
     /* end-to-end frequency: command f - shift, real clock fast by e => out = cmd*(1+e) */
     const double bands[]={1838100,7040100,14097100,21096100,24926100,28126100};
     double worst=0;
-    for(int e=-100;e<=100;e+=5) for(int b=0;b<6;b++){
+    for(int e=-150;e<=150;e+=5) for(int b=0;b<6;b++){
         int32_t sh = PPSCalShiftMilliHz((uint64_t)(bands[b]*1000), e*1000);
         double cmd = bands[b] - sh/1000.0, out = cmd*(1+e*1e-6), err=out-bands[b];
         if(fabs(err)>fabs(worst)) worst=err;
     }
-    printf("  end-to-end residual over +-100 ppm, 160-10 m: worst %.3f Hz (rounding only)\n", worst);
+    printf("  end-to-end residual over +-150 ppm, 160-10 m: worst %.3f Hz (rounding only)\n", worst);
     CHECK(fabs(worst) < 0.002, "residual %f", worst);
     CHECK(PPSCalShiftMilliHz(28126100000ULL, 2000000000) == PPSCalShiftMilliHz(28126100000ULL, PPSCAL_MAX_PPB), "clamp");
     CHECK(PPSCalShiftMilliHz(28126100000ULL, 20000) == 562511, "units: 20 ppm @ 28.1261 MHz = 562.511 Hz, got %d",
@@ -111,16 +111,16 @@ static void t_big_uptime_and_math(void)
 }
 
 static void t_fuzz(void)
-{   /* random edge streams: must never publish outside +-100 ppm or crash (run under UBSan/ASan) */
+{   /* random edge streams: must never publish outside +-150 ppm or crash (run under UBSan/ASan) */
     for(int r=0;r<200;r++){
         Sys s={0}; PPSCalReset(&s.c); uint64_t t=(uint64_t)(ur()*1e8);
         for(int n=0;n<5000;n++){
             double u=ur();
-            t += u<0.7 ? (uint64_t)(1000000 + (int)(ur()*400-200)) : (uint64_t)(ur()*3e6);
+            t += u<0.7 ? (uint64_t)(1000000 + (int)(ur()*600-300)) : (uint64_t)(ur()*3e6);
             edge(&s,t); int32_t p; if(PPSCalGet(&s.c,t,&p)) CHECK(abs(p)<=PPSCAL_MAX_PPB,"fuzz %d",p);
         }
     }
-    printf("  fuzz: 200 x 5000 random edges, published value always within +-100 ppm\n");
+    printf("  fuzz: 200 x 5000 random edges, published value always within +-150 ppm\n");
 }
 
 int main(void)

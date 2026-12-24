@@ -52,7 +52,7 @@ void PPSCAL_RAM(PPSCalOnEdge)(PPSCal *c, uint64_t now_u)
     const int64_t err_us = (now - oldest) - (int64_t)PPSCAL_WIN * 1000000;
     if(err_us > (int64_t)PPSCAL_WIN * PPSCAL_MAX_PPB / 1000 || err_us < -(int64_t)PPSCAL_WIN * PPSCAL_MAX_PPB / 1000)
     {
-        ++c->n_win_reject;                        /* > +-100 ppm: not a crystal, reject */
+        ++c->n_win_reject;                        /* outside +-PPSCAL_MAX_PPB: not a crystal, reject */
         return;
     }
     const int64_t meas = div_round(err_us * 1000000000LL, (int64_t)PPSCAL_WIN * 1000000);  /* ppb */
@@ -108,6 +108,6 @@ int32_t PPSCAL_RAM(PPSCalShiftMilliHz)(uint64_t f_millihz, int32_t ppb)
     if(ppb > PPSCAL_MAX_PPB)  ppb = PPSCAL_MAX_PPB;
     if(ppb < -PPSCAL_MAX_PPB) ppb = -PPSCAL_MAX_PPB;
     /* Exact: commanded = f / (1 + e)  =>  shift = f * e / (1 + e), e = ppb * 1e-9.
-       |f| < 2^36 mHz (68 MHz) * 1e5 < 2^53: no overflow. Result |.| <= 6.8e6 mHz. */
+       |f| < 2^36 mHz (68 MHz) * 1.5e5 < 2^54: no overflow. Result |.| <= 1.03e7 mHz. */
     return (int32_t)div_round((int64_t)f_millihz * ppb, 1000000000LL + ppb);
 }
